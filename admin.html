@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PS Toy Shop - Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            margin: 12px;
+            text-decoration: none;
+        }
+
+        .dashboard {
+            padding: 30px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px #0002;
+        }
+
+        .box h2 {
+            font-size: 35px;
+            color: #2563eb;
+        }
+
+        .box h3 {
+            color: #334155;
+        }
+
+        .menu {
+            margin-top: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .menu a {
+            display: inline-block;
+            margin: 10px;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>PS ONLINE TOY SHOP</h1>
+    <h2>Admin Dashboard</h2>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/product.html">Products</a>
+        <a href="/cart.html">Cart</a>
+        <a href="/feedback.html">Feedback</a>
+    </nav>
+</header>
+
+<section class="dashboard">
+
+    <h2>Welcome Admin! 👋</h2>
+    <p>Here is your shop overview.</p>
+
+    <div class="cards">
+
+        <div class="box">
+            <h3>🧸 Total Products</h3>
+            <h2>{{ products }}</h2>
+        </div>
+
+        <div class="box">
+            <h3>👥 Total Customers</h3>
+            <h2>{{ customers }}</h2>
+        </div>
+
+        <div class="box">
+            <h3>📦 Total Orders</h3>
+            <h2>{{ orders }}</h2>
+        </div>
+
+        <div class="box">
+            <h3>💬 Total Feedback</h3>
+            <h2>{{ feedback }}</h2>
+        </div>
+
+    </div>
+
+    <div class="menu">
+        <h2>Admin Quick Links</h2>
+
+        <a href="/product.html">View Products</a>
+        <a href="/cart.html">View Cart</a>
+        <a href="/feedback.html">View Feedback Form</a>
+        <a href="/">Back to Home</a>
+    </div>
+
+<h2>👥 Customer Details</h2>
+<table border="1" cellpadding="10" width="100%">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+    </tr>
+    {% for customer in customer_list %}
+    <tr>
+        <td>{{ customer.name }}</td>
+        <td>{{ customer.email }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>📦 Order Details</h2>
+<table border="1" cellpadding="10" width="100%">
+    <tr>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Phone</th>
+        <th>Total</th>
+        <th>Date</th>
+    </tr>
+    {% for order in order_list %}
+    <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.customer_name }}</td>
+        <td>{{ order.phone }}</td>
+        <td>₹{{ order.total }}</td>
+        <td>{{ order.order_date }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>💬 Customer Feedback</h2>
+<table border="1" cellpadding="10" width="100%">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Message</th>
+    </tr>
+    {% for item in feedback_list %}
+    <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.email }}</td>
+        <td>{{ item.message }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</section>
+
+</body>
+</html>

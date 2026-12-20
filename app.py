@@ -1,0 +1,701 @@
+
+from flask import Flask, send_from_directory, render_template_string, request, jsonify
+from database import get_connection
+from werkzeug.security import generate_password_hash, check_password_hash
+import os
+import smtplib
+from email.message import EmailMessage
+app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# GMAIL NOTIFICATION SETTINGS
+SENDER_EMAIL = "saravanamareesh0@gmail.com"
+RECEIVER_EMAIL = "saravanamareesh0@gmail.com"
+GMAIL_APP_PASSWORD = os.environ.get("PS_TOY_GMAIL_APP_PASSWORD")
+
+
+def send_order_email(order_id, name, phone, cart, total):
+
+    if not GMAIL_APP_PASSWORD:
+        print("GMAIL APP PASSWORD MISSING")
+        return False
+
+    try:
+        msg = EmailMessage()
+
+        msg["Subject"] = f"PS Toy Shop - New Order #{order_id}"
+        msg["From"] = SENDER_EMAIL
+        msg["To"] = RECEIVER_EMAIL
+
+        items = ""
+        for item in cart:
+            items += (
+                f"Product: {item['name']}\n"
+                f"Price: Rs.{item['price']}\n\n"
+            )
+
+        msg.set_content(
+            f"""NEW CUSTOMER ORDER
+
+Order ID: {order_id}
+Customer Name: {name}
+Phone: {phone}
+
+{items}
+Total Amount: Rs.{total}
+"""
+        )
+
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+            server.login(SENDER_EMAIL, GMAIL_APP_PASSWORD)
+            server.send_message(msg)
+
+        print("GMAIL SENT SUCCESSFULLY!")
+        return True
+
+    except Exception as e:
+        print("Email error:", e)
+        return False
+
+
+# HOME PAGE
+@app.route("/")
+@app.route("/index.html")
+def home():
+    return send_from_directory(BASE_DIR, "index.html")
+
+
+# PRODUCT PAGE
+@app.route("/product.html")
+def products():
+    con = get_connection()
+    cursor = con.cursor(dictionary=True)
+
+    try:
+        cursor.execute("SELECT * FROM products")
+        toys = cursor.fetchall()
+    finally:
+        cursor.close()
+        con.close()
+
+    html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Our Toy Products</title>
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header>
+            <h1>Our Toy Products</h1>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/login.html">Login</a>
+                <a href="/product.html">Products</a>
+                <a href="/cart.html">Cart</a>
+                <a href="/about.html">About</a>
+                <a href="/feedback.html">Feedback</a>
+            </nav>
+        </header>
+        <section class="container">
+            <h2>Available Toys</h2>
+            <div class="products">
+                {% for toy in toys %}
+                <div class="card">
+                    <img src="{{ toy.image }}" alt="{{ toy.name }}">
+                    <h3>{{ toy.name }}</h3>
+                    <p>₹{{ toy.price }}</p>
+                    <button class="btn"
+                    onclick="addToCart('{{ toy.name }}', {{ toy.price }})">
+                    Add to Cart</button>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        <script src="/script.js"></script>
+    </body>
+    </html>
+    """
+    return render_template_string(html, toys=toys)
+
+
+# USER REGISTRATION
+@app.route("/register", methods=["POST"])
+def register():
+    data = request.get_json() or {}
+
+    name = data.get("name", "").strip()
+    email = data.get("email", "").strip().lower()
+    password = data.get("password", "")
+
+    if not name or not email or len(password) < 6:
+        return jsonify({
+            "message": "Enter all details. Password must have at least 6 characters."
+        }), 400
+
+    con = get_connection()
+    cursor = con.cursor()
+
+    try:
+        cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
+
+        if cursor.fetchone():
+            return jsonify({"message": "Email already registered!"}), 409
+
+        hashed_password = generate_password_hash(password)
+
+        cursor.execute(
+            "INSERT INTO users (name, email, password) VALUES (%s, %s, %s)",
+            (name, email, hashed_password)
+        )
+
+        con.commit()
+
+        send_order_email(
+            order_id,
+            name,
+            phone,
+            cart,
+            total
+        )
+
+        return jsonify({
+            "message": "Order Placed Successfully! Order ID: " + str(order_id)
+        })
+
+    except Exception:
+        con.rollback()
+        return jsonify({"message": "Order failed. Please try again."}), 500
+
+    finally:
+        cursor.close()
+        con.close()
+
+
+# USER LOGIN
+@app.route("/login", methods=["POST"])
+def login():
+    data = request.get_json() or {}
+
+    email = data.get("email", "").strip().lower()
+    password = data.get("password", "")
+
+    if not email or not password:
+        return jsonify({"message": "Enter email and password"}), 400
+
+    con = get_connection()
+    cursor = con.cursor(dictionary=True)
+
+    try:
+        cursor.execute(
+            "SELECT id, name, password FROM users WHERE email = %s",
+            (email,)
+        )
+
+        user = cursor.fetchone()
+
+        if user and check_password_hash(user["password"], password):
+            return jsonify({
+                "message": "Login Successful! Welcome " + user["name"]
+            })
+
+        return jsonify({"message": "Invalid email or password"}), 401
+
+    finally:
+        cursor.close()
+        con.close()
+
+
+# GUEST ORDER
+# CUSTOMER FEEDBACK
+@app.route("/submit_feedback", methods=["POST"])
+def submit_feedback():
+    data = request.get_json() or {}
+
+    name = data.get("name", "").strip()
+    email = data.get("email", "").strip()
+    message = data.get("message", "").strip()
+
+    if not name or not email or not message:
+        return jsonify({"message": "Please fill all fields!"}), 400
+
+    con = get_connection()
+    cursor = con.cursor()
+
+    try:
+        cursor.execute(
+            "INSERT INTO feedback (name, email, message) VALUES (%s, %s, %s)",
+            (name, email, message)
+        )
+        con.commit()
+
+        return jsonify({"message": "Feedback Submitted Successfully!"})
+
+    except Exception:
+        con.rollback()
+        return jsonify({"message": "Feedback submission failed!"}), 500
+
+    finally:
+        cursor.close()
+        con.close()
+
+
+@app.route("/place_order", methods=["POST"])
+def place_order():
+    data = request.get_json() or {}
+    data = request.get_json() or {}
+
+    name = data.get("name", "").strip()
+    phone = data.get("phone", "").strip()
+    cart = data.get("cart", [])
+
+    if not name or len(phone) != 10 or not phone.isdigit():
+        return jsonify({"message": "Enter valid name and 10 digit mobile number"}), 400
+
+    if not isinstance(cart, list) or not cart:
+        return jsonify({"message": "Your cart is empty"}), 400
+
+    con = get_connection()
+    cursor = con.cursor()
+
+    try:
+        total = 0
+
+        for item in cart:
+            product_name = item.get("name")
+            price = float(item.get("price", 0))
+
+            if not product_name or price < 0:
+                raise ValueError("Invalid product")
+
+            total += price
+
+        cursor.execute(
+            """INSERT INTO guest_orders
+            (customer_name, phone, total)
+            VALUES (%s, %s, %s)""",
+            (name, phone, total)
+        )
+
+        order_id = cursor.lastrowid
+
+        for item in cart:
+            cursor.execute(
+                """INSERT INTO guest_order_items
+                (order_id, product_name, price, quantity)
+                VALUES (%s, %s, %s, %s)""",
+                (order_id, item["name"], float(item["price"]), 1)
+            )
+
+        con.commit()
+
+        return jsonify({
+            "message": "Order Placed Successfully! Order ID: " + str(order_id)
+        })
+
+    except Exception:
+        con.rollback()
+        return jsonify({"message": "Order failed. Please try again."}), 500
+
+    finally:
+        cursor.close()
+
+
+# OTHER PAGES
+# ADMIN DASHBOARD
+
+# ADMIN DASHBOARD
+@app.route("/admin.html")
+def admin():
+
+    con = get_connection()
+    cursor = con.cursor(dictionary=True)
+
+    try:
+        cursor.execute("SELECT COUNT(*) AS total FROM products")
+        products = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT COUNT(*) AS total FROM users")
+        customers = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT COUNT(*) AS total FROM guest_orders")
+        orders = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT COUNT(*) AS total FROM feedback")
+        feedback = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT name, email FROM users")
+        customer_list = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT id, customer_name, phone, total, order_date
+            FROM guest_orders
+            ORDER BY id DESC
+        """)
+        order_list = cursor.fetchall()
+
+        cursor.execute("SELECT name, email, message FROM feedback")
+        feedback_list = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        con.close()
+
+    with open(os.path.join(BASE_DIR, "admin.html"), "r", encoding="utf-8") as file:
+        html = file.read()
+
+    return render_template_string(
+        html,
+        products=products,
+        customers=customers,
+        orders=orders,
+        feedback=feedback,
+        customer_list=customer_list,
+        order_list=order_list,
+        feedback_list=feedback_list
+    )
+@app.route("/<page>.html")
+def pages(page):
+    allowed = ["login", "cart", "about", "feedback"]
+
+    if page in allowed:
+        return send_from_directory(BASE_DIR, page + ".html")
+
+    return "Page Not Found", 404
+
+
+# CSS AND JAVASCRIPT
+@app.route("/<filename>")
+def static_files(filename):
+    if filename in ["style.css", "script.js"]:
+        return send_from_directory(BASE_DIR, filename)
+
+    return "File Not Found", 404
+
+from flask import Flask, send_from_directory, render_template_string, request, jsonify
+from database import get_connection
+from werkzeug.security import generate_password_hash, check_password_hash
+import os
+
+app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+# HOME PAGE
+@app.route("/")
+@app.route("/index.html")
+def home():
+    return send_from_directory(BASE_DIR, "index.html")
+
+
+# PRODUCT PAGE
+@app.route("/product.html")
+def products():
+    con = get_connection()
+    cursor = con.cursor(dictionary=True)
+
+    try:
+        cursor.execute("SELECT * FROM products")
+        toys = cursor.fetchall()
+    finally:
+        cursor.close()
+        con.close()
+
+    html = """
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Our Toy Products</title>
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <header>
+            <h1>Our Toy Products</h1>
+            <nav>
+                <a href="/">Home</a>
+                <a href="/login.html">Login</a>
+                <a href="/product.html">Products</a>
+                <a href="/cart.html">Cart</a>
+                <a href="/about.html">About</a>
+                <a href="/feedback.html">Feedback</a>
+            </nav>
+        </header>
+        <section class="container">
+            <h2>Available Toys</h2>
+            <div class="products">
+                {% for toy in toys %}
+                <div class="card">
+                    <img src="{{ toy.image }}" alt="{{ toy.name }}">
+                    <h3>{{ toy.name }}</h3>
+                    <p>₹{{ toy.price }}</p>
+                    <button class="btn"
+                    onclick="addToCart('{{ toy.name }}', {{ toy.price }})">
+                    Add to Cart</button>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        <script src="/script.js"></script>
+    </body>
+    </html>
+    """
+    return render_template_string(html, toys=toys)
+
+
+# USER REGISTRATION
+@app.route("/register", methods=["POST"])
+def register():
+    data = request.get_json() or {}
+
+    name = data.get("name", "").strip()
+    email = data.get("email", "").strip().lower()
+    password = data.get("password", "")
+
+    if not name or not email or len(password) < 6:
+        return jsonify({
+            "message": "Enter all details. Password must have at least 6 characters."
+        }), 400
+
+    con = get_connection()
+    cursor = con.cursor()
+
+    try:
+        cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
+
+        if cursor.fetchone():
+            return jsonify({"message": "Email already registered!"}), 409
+
+        hashed_password = generate_password_hash(password)
+
+        cursor.execute(
+            "INSERT INTO users (name, email, password) VALUES (%s, %s, %s)",
+            (name, email, hashed_password)
+        )
+
+        con.commit()
+        return jsonify({"message": "Registration Successful!"})
+
+    except Exception:
+        con.rollback()
+        return jsonify({"message": "Registration failed. Try again."}), 500
+
+    finally:
+        cursor.close()
+        con.close()
+
+
+# USER LOGIN
+@app.route("/login", methods=["POST"])
+def login():
+    data = request.get_json() or {}
+
+    email = data.get("email", "").strip().lower()
+    password = data.get("password", "")
+
+    if not email or not password:
+        return jsonify({"message": "Enter email and password"}), 400
+
+    con = get_connection()
+    cursor = con.cursor(dictionary=True)
+
+    try:
+        cursor.execute(
+            "SELECT id, name, password FROM users WHERE email = %s",
+            (email,)
+        )
+
+        user = cursor.fetchone()
+
+        if user and check_password_hash(user["password"], password):
+            return jsonify({
+                "message": "Login Successful! Welcome " + user["name"]
+            })
+
+        return jsonify({"message": "Invalid email or password"}), 401
+
+    finally:
+        cursor.close()
+        con.close()
+
+
+# GUEST ORDER
+# CUSTOMER FEEDBACK
+@app.route("/submit_feedback", methods=["POST"])
+def submit_feedback():
+    data = request.get_json() or {}
+
+    name = data.get("name", "").strip()
+    email = data.get("email", "").strip()
+    message = data.get("message", "").strip()
+
+    if not name or not email or not message:
+        return jsonify({"message": "Please fill all fields!"}), 400
+
+    con = get_connection()
+    cursor = con.cursor()
+
+    try:
+        cursor.execute(
+            "INSERT INTO feedback (name, email, message) VALUES (%s, %s, %s)",
+            (name, email, message)
+        )
+        con.commit()
+
+        return jsonify({"message": "Feedback Submitted Successfully!"})
+
+    except Exception:
+        con.rollback()
+        return jsonify({"message": "Feedback submission failed!"}), 500
+
+    finally:
+        cursor.close()
+        con.close()
+@app.route("/place_order", methods=["POST"])
+
+@app.route("/place_order", methods=["POST"])
+def place_order():
+    data = request.get_json() or {}
+
+    name = data.get("name", "").strip()
+    phone = data.get("phone", "").strip()
+    cart = data.get("cart", [])
+
+    if not name or len(phone) != 10 or not phone.isdigit():
+        return jsonify({"message": "Enter valid name and 10 digit mobile number"}), 400
+
+    if not isinstance(cart, list) or not cart:
+        return jsonify({"message": "Your cart is empty"}), 400
+
+    con = get_connection()
+    cursor = con.cursor()
+
+    try:
+        total = 0
+
+        for item in cart:
+            product_name = item.get("name")
+            price = float(item.get("price", 0))
+
+            if not product_name or price < 0:
+                raise ValueError("Invalid product")
+
+            total += price
+
+        cursor.execute(
+            """INSERT INTO guest_orders
+            (customer_name, phone, total)
+            VALUES (%s, %s, %s)""",
+            (name, phone, total)
+        )
+
+        order_id = cursor.lastrowid
+
+        for item in cart:
+            cursor.execute(
+                """INSERT INTO guest_order_items
+                (order_id, product_name, price, quantity)
+                VALUES (%s, %s, %s, %s)""",
+                (order_id, item["name"], float(item["price"]), 1)
+            )
+
+        con.commit()
+
+        email_status = send_order_email(
+            order_id, name, phone, cart, total
+        )
+
+        print("GMAIL STATUS:", email_status)
+
+        return jsonify({
+            "message": "Order Placed Successfully! Order ID: " + str(order_id)
+        })
+
+    except Exception as e:
+        con.rollback()
+        print("ORDER ERROR:", e)
+        return jsonify({"message": "Order failed. Please try again."}), 500
+
+    finally:
+        cursor.close()
+        con.close()
+
+# OTHER PAGES
+# ADMIN DASHBOARD
+
+# ADMIN DASHBOARD
+@app.route("/admin.html")
+def admin():
+
+    con = get_connection()
+    cursor = con.cursor(dictionary=True)
+
+    try:
+        cursor.execute("SELECT COUNT(*) AS total FROM products")
+        products = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT COUNT(*) AS total FROM users")
+        customers = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT COUNT(*) AS total FROM guest_orders")
+        orders = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT COUNT(*) AS total FROM feedback")
+        feedback = cursor.fetchone()["total"]
+
+        cursor.execute("SELECT name, email FROM users")
+        customer_list = cursor.fetchall()
+
+        cursor.execute("""
+            SELECT id, customer_name, phone, total, order_date
+            FROM guest_orders
+            ORDER BY id DESC
+        """)
+        order_list = cursor.fetchall()
+
+        cursor.execute("SELECT name, email, message FROM feedback")
+        feedback_list = cursor.fetchall()
+
+    finally:
+        cursor.close()
+        con.close()
+
+    with open(os.path.join(BASE_DIR, "admin.html"), "r", encoding="utf-8") as file:
+        html = file.read()
+
+    return render_template_string(
+        html,
+        products=products,
+        customers=customers,
+        orders=orders,
+        feedback=feedback,
+        customer_list=customer_list,
+        order_list=order_list,
+        feedback_list=feedback_list
+    )
+@app.route("/<page>.html")
+def pages(page):
+    allowed = ["login", "cart", "about", "feedback"]
+
+    if page in allowed:
+        return send_from_directory(BASE_DIR, page + ".html")
+
+    return "Page Not Found", 404
+
+
+# CSS AND JAVASCRIPT
+@app.route("/<filename>")
+def static_files(filename):
+    if filename in ["style.css", "script.js"]:
+        return send_from_directory(BASE_DIR, filename)
+
+    return "File Not Found", 404
+
+
+# PRODUCT IMAGES
+@app.route("/images/<filename>")
+def product_images(filename):
+    image_folder = os.path.join(BASE_DIR, "images")
+    return send_from_directory(image_folder, filename)
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)

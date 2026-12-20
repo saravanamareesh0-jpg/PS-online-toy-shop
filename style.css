@@ -1,0 +1,918 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f8f7fc;
+    color: #29243a;
+}
+
+/* HEADER */
+header {
+    background: #4b287f;
+    padding: 22px;
+    text-align: center;
+    color: white;
+}
+
+header h1 {
+    margin-bottom: 15px;
+    font-size: 28px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #d8c5ff;
+}
+
+/* HOME HERO */
+.hero {
+    background: linear-gradient(120deg, #eee6ff, #d9c8ff);
+    text-align: center;
+    padding: 90px 20px;
+}
+
+.hero h2 {
+    font-size: 38px;
+    margin-bottom: 15px;
+    color: #38205e;
+}
+
+.hero p {
+    font-size: 20px;
+    margin-bottom: 25px;
+    color: #51466a;
+}
+
+/* BUTTON */
+.btn {
+    display: inline-block;
+    background: #6336a5;
+    color: white;
+    padding: 12px 22px;
+    text-decoration: none;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.btn:hover {
+    background: #40216e;
+}
+
+/* CONTAINER */
+.container {
+    padding: 40px 6%;
+    text-align: center;
+}
+
+.container h2 {
+    margin-bottom: 30px;
+    color: #40216e;
+}
+
+/* PRODUCTS */
+.products {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    width: 260px;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(65, 40, 100, 0.12);
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 7px 20px rgba(65, 40, 100, 0.2);
+}
+
+.card img {
+    width: 100%;
+    height: 190px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.card h3 {
+    margin: 12px;
+    color: #35204f;
+}
+
+.card p {
+    color: #6336a5;
+    font-weight: bold;
+}
+
+/* FORMS */
+.form-box {
+    background: white;
+    max-width: 420px;
+    margin: 50px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(65, 40, 100, 0.12);
+    text-align: center;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    border: 1px solid #d5c9e8;
+    border-radius: 6px;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    border-color: #6336a5;
+}
+
+/* FOOTER */
+footer {
+    background: #35204f;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+/* CART */
+#cart-items {
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* MOBILE */
+@media(max-width: 600px) {
+    nav a {
+        display: inline-block;
+        margin: 7px;
+    }
+
+    .hero h2 {
+        font-size: 28px;
+    }
+}
+
+/* PROFESSIONAL HOME PAGE DESIGN */
+
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 6%;
+    background: #4b287f;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: white;
+}
+
+.logo span {
+    color: #d8c5ff;
+}
+
+.main-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.main-header nav a {
+    color: white;
+    text-decoration: none;
+    margin: 8px 12px;
+}
+
+.main-header nav a:hover {
+    color: #d8c5ff;
+}
+
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 30px;
+    padding: 70px 8%;
+    background: linear-gradient(120deg, #eee6ff, #d9c8ff);
+    text-align: left;
+}
+
+.hero-content {
+    max-width: 520px;
+}
+
+.hero-tag {
+    color: #6336a5;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: 46px;
+    color: #35204f;
+    margin: 20px 0;
+    line-height: 1.3;
+}
+
+.hero h1 span {
+    color: #7545b5;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.hero-image img {
+    width: 320px;
+    max-width: 100%;
+    height: 300px;
+    object-fit: contain;
+}
+
+.shop-btn {
+    display: inline-block;
+    background: #6336a5;
+    color: white;
+    padding: 13px 25px;
+    text-decoration: none;
+    border-radius: 7px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.shop-btn:hover {
+    background: #40216e;
+}
+
+.section-heading {
+    margin-bottom: 35px;
+}
+
+.section-heading p {
+    color: #7545b5;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    font-size: 32px;
+    margin: 12px 0;
+}
+
+.section-heading span {
+    color: #777;
+}
+
+.price {
+    font-size: 20px;
+    color: #6336a5 !important;
+}
+
+.view-all {
+    margin-top: 35px;
+}
+
+.offer-section {
+    background: #eee6ff;
+    text-align: center;
+    padding: 55px 20px;
+    margin-top: 30px;
+}
+
+.offer-section h2 {
+    color: #40216e;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.offer-section p {
+    color: #51466a;
+}
+
+.main-footer {
+    background: #35204f;
+    color: white;
+    text-align: center;
+    padding: 30px 15px;
+    margin-top: 0;
+}
+
+.main-footer p {
+    margin-top: 12px;
+}
+
+@media(max-width: 700px) {
+    .main-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 45px 20px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .hero-image img {
+        width: 240px;
+        height: 230px;
+    }
+}
+
+/* HOME PAGE MOVING ANIMATIONS */
+
+@keyframes pandaMove {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes backgroundMove {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+/* Panda Animation */
+.hero-image img {
+    animation: pandaMove 3s ease-in-out infinite;
+}
+
+/* Heading Animation */
+.hero-content {
+    animation: fadeInLeft 1.2s ease-out;
+}
+
+/* Hero Background */
+.hero {
+    background-size: 200% 200%;
+    animation: backgroundMove 8s ease infinite;
+}
+
+/* Product Cards Animation */
+.card {
+    animation: fadeInUp 1s ease both;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.3s;
+}
+
+.card:nth-child(3) {
+    animation-delay: 0.6s;
+}
+
+/* Product Image Zoom */
+.card img {
+    transition: transform 0.4s ease;
+}
+
+.card:hover img {
+    transform: scale(1.08);
+}
+
+/* Button Animation */
+.shop-btn,
+.btn {
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.shop-btn:hover,
+.btn:hover {
+    transform: scale(1.06);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .hero,
+    .hero-content,
+    .hero-image img,
+    .card {
+        animation: none;
+    }
+}
+
+/* HOME PAGE MOVING ANIMATIONS */
+
+@keyframes pandaMove {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes backgroundMove {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+/* Panda Animation */
+.hero-image img {
+    animation: pandaMove 3s ease-in-out infinite;
+}
+
+/* Heading Animation */
+.hero-content {
+    animation: fadeInLeft 1.2s ease-out;
+}
+
+/* Hero Background */
+.hero {
+    background-size: 200% 200%;
+    animation: backgroundMove 8s ease infinite;
+}
+
+/* Product Cards Animation */
+.card {
+    animation: fadeInUp 1s ease both;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.3s;
+}
+
+.card:nth-child(3) {
+    animation-delay: 0.6s;
+}
+
+/* Product Image Zoom */
+.card img {
+    transition: transform 0.4s ease;
+}
+
+.card:hover img {
+    transform: scale(1.08);
+}
+
+/* Button Animation */
+.shop-btn,
+.btn {
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.shop-btn:hover,
+.btn:hover {
+    transform: scale(1.06);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .hero,
+    .hero-content,
+    .hero-image img,
+    .card {
+        animation: none;
+    }
+}
+
+/* HOME PAGE MOVING ANIMATIONS */
+
+@keyframes pandaMove {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes backgroundMove {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+/* HOME PAGE MOVING ANIMATIONS */
+
+@keyframes pandaMove {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-20px);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes backgroundMove {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+/* Panda Animation */
+.hero-image img {
+    animation: pandaMove 3s ease-in-out infinite;
+}
+
+/* Heading Animation */
+.hero-content {
+    animation: fadeInLeft 1.2s ease-out;
+}
+
+/* Hero Background */
+.hero {
+    background-size: 200% 200%;
+    animation: backgroundMove 8s ease infinite;
+}
+
+/* Product Cards Animation */
+.card {
+    animation: fadeInUp 1s ease both;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.3s;
+}
+
+.card:nth-child(3) {
+    animation-delay: 0.6s;
+}
+
+/* Product Image Zoom */
+.card img {
+    transition: transform 0.4s ease;
+}
+
+.card:hover img {
+    transform: scale(1.08);
+}
+
+/* Button Animation */
+.shop-btn,
+.btn {
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.shop-btn:hover,
+.btn:hover {
+    transform: scale(1.06);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .hero,
+    .hero-content,
+    .hero-image img,
+    .card {
+        animation: none;
+    }
+}
+
+/* PURPLE FANTASY BACKGROUND */
+
+.hero {
+    background-color: #cda5ff;
+    background-image:
+        radial-gradient(circle at 10% 20%, #ffffff 2px, transparent 4px),
+        radial-gradient(circle at 80% 15%, #ffffff 3px, transparent 5px),
+        radial-gradient(circle at 50% 80%, #e7c5ff 5px, transparent 12px),
+        linear-gradient(120deg, #ead5ff, #b66cff, #e8caff, #a45cff);
+    background-size: 180px 180px, 220px 220px, 250px 250px, 300% 300%;
+    animation: backgroundMove 10s ease infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-image img {
+    filter: drop-shadow(0 10px 20px #8c42d899);
+}
+
+.hero-tag {
+    background: #a75af0;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 25px;
+}
+
+.shop-btn {
+    box-shadow: 0 5px 18px #8735db88;
+}
+
+.offer-section {
+    background:
+        radial-gradient(circle at 15% 50%, #d7a4ff, transparent 35%),
+        linear-gradient(120deg, #ead5ff, #b978f5, #e8caff);
+    border-radius: 20px;
+    margin: 30px 3%;
+}
+
+.main-footer {
+    background: linear-gradient(120deg, #26004d, #6420a5, #26004d);
+}
+
+/* FANTASY TOY SHOP BACKGROUND */
+
+.hero {
+    background-image:
+        linear-gradient(rgba(45, 0, 90, 0.12),
+                        rgba(45, 0, 90, 0.12)),
+        url("/images/toy_background.png.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 60px 8%;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    background: rgba(255, 255, 255, 0.82);
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 480px;
+    box-shadow: 0 5px 25px #4b087755;
+    animation: fadeInLeft 1.2s ease;
+}
+
+/* Hide old panda image because background has panda */
+.hero-image {
+    display: none;
+}
+
+/* Floating animation */
+.hero-content {
+    animation: pandaMove 4s ease-in-out infinite;
+}
+
+/* MOVING FANTASY BACKGROUND */
+
+.hero {
+    background-size: 110% 110%;
+    animation: fantasyMove 15s ease-in-out infinite alternate;
+}
+
+@keyframes fantasyMove {
+    0% {
+        background-position: 0% 50%;
+        background-size: 110% 110%;
+    }
+
+    100% {
+        background-position: 100% 50%;
+        background-size: 120% 120%;
+    }
+}
+
+/* Floating hero content */
+.hero-content {
+    animation: floatContent 3s ease-in-out infinite;
+}
+
+@keyframes floatContent {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+/* Glowing buttons */
+.shop-btn {
+    animation: buttonGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes buttonGlow {
+    from {
+        box-shadow: 0 0 8px #a855f7;
+    }
+
+    to {
+        box-shadow: 0 0 25px #d946ef;
+    }
+}
+
+/* PRODUCT CARD ANIMATION */
+
+.card {
+    border: 2px solid #e5c8ff;
+    animation: cardFloat 3s ease-in-out infinite;
+    transition: all 0.4s ease;
+}
+
+.card:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.card:nth-child(3) {
+    animation-delay: 1s;
+}
+
+@keyframes cardFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.card:hover {
+    transform: translateY(-15px) scale(1.05);
+    box-shadow: 0 0 25px #a855f7;
+    border-color: #9333ea;
+}
+
+.card img {
+    transition: transform 0.5s ease;
+}
+
+.card:hover img {
+    transform: scale(1.12);
+}
+/* MOBILE RESPONSIVE DESIGN */
+
+@media screen and (max-width: 768px) {
+
+    header {
+        padding: 15px;
+        text-align: center;
+    }
+
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    nav a {
+        font-size: 14px;
+        padding: 8px;
+    }
+
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 30px 15px;
+    }
+
+    .hero-content,
+    .hero-image {
+        width: 100%;
+    }
+
+    .hero-image img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .products {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        padding: 10px;
+    }
+
+    .card {
+        width: 100%;
+    }
+
+    img {
+        max-width: 100%;
+    }
+
+    button {
+        max-width: 100%;
+    }
+}
