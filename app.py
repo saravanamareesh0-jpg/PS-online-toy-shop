@@ -446,6 +446,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 import os
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "local-development-only-change-this"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
