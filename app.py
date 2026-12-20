@@ -687,12 +687,42 @@ def place_order():
         con.close()
 
 # OTHER PAGES
+@app.route("/admin-logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    return redirect("/admin-login")
 # ADMIN DASHBOARD
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
 
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        if (
+            username == os.environ.get("ADMIN_USERNAME")
+            and password == os.environ.get("ADMIN_PASSWORD")
+        ):
+            session["is_admin"] = True
+            return redirect("/admin.html")
+
+        return "Invalid Username or Password"
+
+    return """
+    <h2>PS TOY SHOP - ADMIN LOGIN</h2>
+    <form method="POST">
+        <input type="text" name="username" placeholder="Username" required>
+        <br><br>
+        <input type="password" name="password" placeholder="Password" required>
+        <br><br>
+        <button type="submit">Login</button>
+    </form>
+    """
 # ADMIN DASHBOARD
 @app.route("/admin.html")
 def admin():
-
+    if not session.get("is_admin"):
+         return redirect("/admin-login")
     con = get_connection()
     cursor = con.cursor(dictionary=True)
 
