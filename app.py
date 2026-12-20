@@ -57,9 +57,11 @@ Total Amount: Rs.{total}
             "https://api.resend.com/emails",
             data=json.dumps(data).encode("utf-8"),
             headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json"
-            },
+    "Authorization": f"Bearer {api_key}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "User-Agent": "PS-Toy-Shop/1.0"
+},
             method="POST"
         )
 
