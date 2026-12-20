@@ -1,11 +1,12 @@
 
-from flask import Flask, send_from_directory, render_template_string, request, jsonify
+from flask import Flask, send_from_directory, render_template_string, request, jsonify, session, redirect, url_for
 from database import get_connection
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
 import smtplib
 from email.message import EmailMessage
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "local-development-only-change-this"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # GMAIL NOTIFICATION SETTINGS
 SENDER_EMAIL = "saravanamareesh0@gmail.com"
@@ -324,9 +325,56 @@ def place_order():
 # ADMIN DASHBOARD
 
 # ADMIN DASHBOARD
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+
+    if request.method == "POST":
+
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        if (
+            username == os.environ.get("ADMIN_USERNAME")
+            and password == os.environ.get("ADMIN_PASSWORD")
+        ):
+            session["is_admin"] = True
+            return redirect(url_for("admin"))
+
+        return render_template_string("""
+            <h2>Invalid Username or Password</h2>
+            <a href="/admin-login">Try Again</a>
+        """)
+
+    return render_template_string("""
+        <html>
+        <head>
+            <title>Admin Login</title>
+        </head>
+        <body>
+            <h2>PS Toy Shop - Admin Login</h2>
+
+            <form method="POST">
+                <input type="text" name="username"
+                       placeholder="Username" required><br><br>
+
+                <input type="password" name="password"
+                       placeholder="Password" required><br><br>
+
+                <button type="submit">Login</button>
+            </form>
+        </body>
+        </html>
+    """)
+
+
+@app.route("/admin-logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    return redirect(url_for("admin_login"))
 @app.route("/admin.html")
 def admin():
-
+    if not session.get("is_admin"):
+        return redirect(url_for("admin_login"))       
     con = get_connection()
     cursor = con.cursor(dictionary=True)
 
