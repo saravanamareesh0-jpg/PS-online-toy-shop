@@ -7,6 +7,7 @@ import smtplib
 from email.message import EmailMessage
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "local-development-only-change-this"
+print("SECRET KEY LOADED:", bool(app.secret_key))
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # GMAIL NOTIFICATION SETTINGS
 SENDER_EMAIL = "saravanamareesh0@gmail.com"
