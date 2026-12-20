@@ -69,9 +69,12 @@ Total Amount: Rs.{total}
         return True
 
     except Exception as e:
-        print("Resend Email Error:", e)
-        return False
+     print("Resend Email Error:", e)
 
+     if hasattr(e, "read"):
+        print("Resend Details:", e.read().decode())
+
+     return False
 # HOME PAGE
 @app.route("/")
 @app.route("/index.html")
