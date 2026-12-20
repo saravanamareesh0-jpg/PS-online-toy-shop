@@ -13,49 +13,64 @@ RECEIVER_EMAIL = "saravanamareesh0@gmail.com"
 GMAIL_APP_PASSWORD = os.environ.get("PS_TOY_GMAIL_APP_PASSWORD")
 
 
+
 def send_order_email(order_id, name, phone, cart, total):
 
-    if not GMAIL_APP_PASSWORD:
-        print("GMAIL APP PASSWORD MISSING")
+    import os
+    import json
+    from urllib.request import Request, urlopen
+
+    api_key = os.environ.get("RESEND_API_KEY")
+
+    if not api_key:
+        print("RESEND API KEY MISSING")
         return False
 
     try:
-        msg = EmailMessage()
-
-        msg["Subject"] = f"PS Toy Shop - New Order #{order_id}"
-        msg["From"] = SENDER_EMAIL
-        msg["To"] = RECEIVER_EMAIL
-
         items = ""
+
         for item in cart:
             items += (
                 f"Product: {item['name']}\n"
                 f"Price: Rs.{item['price']}\n\n"
             )
 
-        msg.set_content(
-            f"""NEW CUSTOMER ORDER
+        message = f"""NEW CUSTOMER ORDER
 
 Order ID: {order_id}
 Customer Name: {name}
 Phone: {phone}
 
 {items}
+
 Total Amount: Rs.{total}
 """
+
+        data = {
+            "from": "PS Toy Shop <onboarding@resend.dev>",
+            "to": ["saravanamareesh0@gmail.com"],
+            "subject": f"PS Toy Shop - New Order #{order_id}",
+            "text": message
+        }
+
+        request = Request(
+            "https://api.resend.com/emails",
+            data=json.dumps(data).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json"
+            },
+            method="POST"
         )
 
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-            server.login(SENDER_EMAIL, GMAIL_APP_PASSWORD)
-            server.send_message(msg)
+        with urlopen(request, timeout=20) as response:
+            print("RESEND EMAIL SENT:", response.read().decode())
 
-        print("GMAIL SENT SUCCESSFULLY!")
         return True
 
     except Exception as e:
-        print("Email error:", e)
+        print("Resend Email Error:", e)
         return False
-
 
 # HOME PAGE
 @app.route("/")
