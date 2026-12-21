@@ -803,6 +803,40 @@ def admin():
         feedback_list=feedback_list
     )
 
+# ADMIN CLEAR OLD DATA
+@app.route("/admin-clear-data", methods=["POST"])
+def admin_clear_data():
+
+    if not session.get("is_admin"):
+        return jsonify({"message": "Unauthorized"}), 401
+
+    if request.form.get("confirm_text") != "CLEAR DATA":
+        return jsonify({"message": "Confirmation required"}), 400
+
+    con = get_connection()
+    cursor = con.cursor()
+
+    try:
+        cursor.execute("DELETE FROM guest_order_items")
+        cursor.execute("DELETE FROM guest_orders")
+        cursor.execute("DELETE FROM orders")
+        cursor.execute("DELETE FROM users")
+        cursor.execute("DELETE FROM feedback")
+
+        con.commit()
+
+        return jsonify({
+            "message": "All old data cleared successfully!"
+        })
+
+    except Exception as e:
+        con.rollback()
+        print("CLEAR DATA ERROR:", e)
+        return jsonify({"message": "Unable to clear data"}), 500
+
+    finally:
+        cursor.close()
+        con.close()
 @app.route("/<page>.html")
 def pages(page):
     allowed = ["login", "cart", "about", "feedback"]

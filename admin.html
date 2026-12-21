@@ -191,6 +191,39 @@
     </nav>
 
     <a class="logout" href="/admin-logout">Admin Logout</a>
+    <button type="button" onclick="clearOldData()">
+    🗑️ Clear Old Data
+</button>
+
+<script>
+async function clearOldData() {
+
+    const answer = prompt(
+        "Type CLEAR DATA to delete all old customer data:"
+    );
+
+    if (answer !== "CLEAR DATA") {
+        alert("Cancelled. No data deleted.");
+        return;
+    }
+
+    const formData = new URLSearchParams();
+    formData.append("confirm_text", answer);
+
+    const response = await fetch("/admin-clear-data", {
+        method: "POST",
+        body: formData
+    });
+
+    const result = await response.json();
+
+    alert(result.message);
+
+    if (response.ok) {
+        window.location.reload();
+    }
+}
+</script>
 </header>
 
 <main class="dashboard">
