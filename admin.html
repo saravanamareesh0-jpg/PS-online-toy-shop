@@ -1,79 +1,186 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PS Toy Shop - Admin Dashboard</title>
     <link rel="stylesheet" href="/style.css">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             margin: 0;
-            background: #f1f5f9;
             font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
         }
 
         header {
-            background: #172554;
+            background: linear-gradient(135deg, #172554, #2563eb);
             color: white;
-            padding: 20px;
+            padding: 25px;
             text-align: center;
+        }
+
+        header h1 {
+            margin: 5px;
+            font-size: 28px;
+        }
+
+        nav {
+            margin-top: 20px;
         }
 
         nav a {
             color: white;
-            margin: 12px;
             text-decoration: none;
+            margin: 8px 12px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #bfdbfe;
+        }
+
+        .logout {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 11px 18px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 15px;
         }
 
         .dashboard {
-            padding: 30px;
+            max-width: 1300px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            margin-bottom: 8px;
+            color: #172554;
         }
 
         .cards {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
             gap: 20px;
         }
 
         .box {
             background: white;
             padding: 25px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 3px 12px #0002;
-        }
-
-        .box h2 {
-            font-size: 35px;
-            color: #2563eb;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #00000010;
+            border-left: 5px solid #2563eb;
         }
 
         .box h3 {
-            color: #334155;
+            color: #475569;
+            font-size: 16px;
         }
 
-        .menu {
-            margin-top: 30px;
+        .box h2 {
+            color: #2563eb;
+            font-size: 35px;
+            margin-bottom: 0;
+        }
+
+        .section {
             background: white;
-            padding: 20px;
-            border-radius: 12px;
+            margin-top: 30px;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #00000010;
+        }
+
+        .section h2 {
+            color: #172554;
+            margin-top: 0;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover td {
+            background: #eff6ff;
         }
 
         .menu a {
             display: inline-block;
-            margin: 10px;
-            padding: 12px 20px;
+            margin: 7px;
+            padding: 12px 18px;
             background: #2563eb;
             color: white;
             text-decoration: none;
-            border-radius: 7px;
+            border-radius: 8px;
+        }
+
+        .menu a:hover {
+            background: #1d4ed8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header h1 {
+                font-size: 22px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 8px;
+            }
+
+            .dashboard {
+                padding: 18px 12px;
+            }
+
+            .section {
+                padding: 15px;
+            }
         }
     </style>
 </head>
 
 <body>
-<a href="/admin-logout">Admin Logout</a>
+
 <header>
-    <h1>PS ONLINE TOY SHOP</h1>
+    <h1>🧸 PS ONLINE TOY SHOP</h1>
     <h2>Admin Dashboard</h2>
 
     <nav>
@@ -82,12 +189,16 @@
         <a href="/cart.html">Cart</a>
         <a href="/feedback.html">Feedback</a>
     </nav>
+
+    <a class="logout" href="/admin-logout">Admin Logout</a>
 </header>
 
-<section class="dashboard">
+<main class="dashboard">
 
-    <h2>Welcome Admin! 👋</h2>
-    <p>Here is your shop overview.</p>
+    <div class="welcome">
+        <h2>Welcome Admin! 👋</h2>
+        <p>Manage your PS Toy Shop from one place.</p>
+    </div>
 
     <div class="cards">
 
@@ -113,65 +224,96 @@
 
     </div>
 
-    <div class="menu">
-        <h2>Admin Quick Links</h2>
-
+    <div class="section menu">
+        <h2>⚡ Quick Links</h2>
         <a href="/product.html">View Products</a>
         <a href="/cart.html">View Cart</a>
-        <a href="/feedback.html">View Feedback Form</a>
+        <a href="/feedback.html">Feedback Form</a>
         <a href="/">Back to Home</a>
     </div>
 
-<h2>👥 Customer Details</h2>
-<table border="1" cellpadding="10" width="100%">
-    <tr>
-        <th>Name</th>
-        <th>Email</th>
-    </tr>
-    {% for customer in customer_list %}
-    <tr>
-        <td>{{ customer.name }}</td>
-        <td>{{ customer.email }}</td>
-    </tr>
-    {% endfor %}
-</table>
+    <div class="section">
+        <h2>👥 Customer Details</h2>
+        <div class="table-container">
+            <table>
+                <tr>
+                    <th>Customer Name</th>
+                    <th>Email Address</th>
+                </tr>
 
-<h2>📦 Order Details</h2>
-<table border="1" cellpadding="10" width="100%">
-    <tr>
-        <th>Order ID</th>
-        <th>Customer</th>
-        <th>Phone</th>
-        <th>Total</th>
-        <th>Date</th>
-    </tr>
-    {% for order in order_list %}
-    <tr>
-        <td>{{ order.id }}</td>
-        <td>{{ order.customer_name }}</td>
-        <td>{{ order.phone }}</td>
-        <td>₹{{ order.total }}</td>
-        <td>{{ order.order_date }}</td>
-    </tr>
-    {% endfor %}
-</table>
+                {% for customer in customer_list %}
+                <tr>
+                    <td>{{ customer.name }}</td>
+                    <td>{{ customer.email }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2">No customers found.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
 
-<h2>💬 Customer Feedback</h2>
-<table border="1" cellpadding="10" width="100%">
-    <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Message</th>
-    </tr>
-    {% for item in feedback_list %}
-    <tr>
-        <td>{{ item.name }}</td>
-        <td>{{ item.email }}</td>
-        <td>{{ item.message }}</td>
-    </tr>
-    {% endfor %}
-</table>
-</section>
+    <div class="section">
+        <h2>📦 Order Details</h2>
+        <div class="table-container">
+            <table>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                </tr>
+
+                {% for order in order_list %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.phone }}</td>
+                    <td>₹{{ order.total }}</td>
+                    <td>{{ order.order_date }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No orders found.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>💬 Customer Feedback</h2>
+        <div class="table-container">
+            <table>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Message</th>
+                </tr>
+
+                {% for item in feedback_list %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.email }}</td>
+                    <td>{{ item.message }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">No feedback found.</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 PS ONLINE TOY SHOP | Admin Panel
+</footer>
 
 </body>
 </html>
