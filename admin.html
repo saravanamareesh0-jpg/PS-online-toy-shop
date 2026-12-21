@@ -239,32 +239,46 @@
     </div>
 <div class="section">
     <h2>📊 Monthly Sales Report</h2>
-    <canvas id="salesChart" height="100"></canvas>
+
+    {% if sales_labels %}
+    <div style="padding: 15px;">
+
+        {% for i in range(sales_labels|length) %}
+
+        <div style="margin-bottom: 20px;">
+
+            <p>
+                <b>{{ sales_labels[i] }}</b>
+                - ₹{{ "%.2f"|format(sales_values[i]) }}
+            </p>
+
+            <div style="
+                width: 100%;
+                background: #eeeeee;
+                border-radius: 10px;
+                height: 25px;
+                overflow: hidden;
+            ">
+
+                <div style="
+                    width: {{ (sales_values[i] / (sales_values|max) * 100) if sales_values|max > 0 else 0 }}%;
+                    background: #2196F3;
+                    height: 25px;
+                    border-radius: 10px;
+                "></div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+    {% else %}
+    <p>No sales available yet.</p>
+    {% endif %}
+
 </div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    const salesLabels = {{ sales_labels | tojson }};
-    const salesValues = {{ sales_values | tojson }};
-
-    new Chart(document.getElementById("salesChart"), {
-        type: "bar",
-        data: {
-            labels: salesLabels,
-            datasets: [{
-                label: "Monthly Sales (₹)",
-                data: salesValues,
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
-    });
-</script>
     <div class="section">
         <h2>👥 Customer Details</h2>
         <div class="table-container">
