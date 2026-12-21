@@ -722,9 +722,11 @@ def admin_login():
     """
 # ADMIN DASHBOARD
 @app.route("/admin.html")
+
 def admin():
     if not session.get("is_admin"):
-         return redirect("/admin-login")
+        return redirect("/admin-login")
+
     con = get_connection()
     cursor = con.cursor(dictionary=True)
 
@@ -740,6 +742,29 @@ def admin():
 
         cursor.execute("SELECT COUNT(*) AS total FROM feedback")
         feedback = cursor.fetchone()["total"]
+
+        # Total Sales
+        cursor.execute("""
+            SELECT COALESCE(SUM(total), 0) AS total_sales
+            FROM guest_orders
+        """)
+        total_sales = cursor.fetchone()["total_sales"]
+
+        # Monthly Sales
+        cursor.execute("""
+            SELECT
+                DATE_FORMAT(order_date, '%b %Y') AS month_label,
+                DATE_FORMAT(order_date, '%Y-%m') AS month_key,
+                SUM(total) AS monthly_total
+            FROM guest_orders
+            GROUP BY month_key, month_label
+            ORDER BY month_key
+        """)
+        monthly_sales = cursor.fetchall()
+
+        customer_list = []
+        order_list = []
+        feedback_list = []
 
         cursor.execute("SELECT name, email FROM users")
         customer_list = cursor.fetchall()
@@ -758,6 +783,9 @@ def admin():
         cursor.close()
         con.close()
 
+    sales_labels = [item["month_label"] for item in monthly_sales]
+    sales_values = [float(item["monthly_total"]) for item in monthly_sales]
+
     with open(os.path.join(BASE_DIR, "admin.html"), "r", encoding="utf-8") as file:
         html = file.read()
 
@@ -767,10 +795,14 @@ def admin():
         customers=customers,
         orders=orders,
         feedback=feedback,
+        total_sales=total_sales,
+        sales_labels=sales_labels,
+        sales_values=sales_values,
         customer_list=customer_list,
         order_list=order_list,
         feedback_list=feedback_list
     )
+
 @app.route("/<page>.html")
 def pages(page):
     allowed = ["login", "cart", "about", "feedback"]

@@ -222,6 +222,12 @@
             <h2>{{ feedback }}</h2>
         </div>
 
+        <div class="box">
+            <h3>💰 Total Sales</h3>
+            <h2>₹{{ "%.2f"|format(total_sales|float) }}</h2>
+        </div>
+
+
     </div>
 
     <div class="section menu">
@@ -231,7 +237,34 @@
         <a href="/feedback.html">Feedback Form</a>
         <a href="/">Back to Home</a>
     </div>
+<div class="section">
+    <h2>📊 Monthly Sales Report</h2>
+    <canvas id="salesChart" height="100"></canvas>
+</div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const salesLabels = {{ sales_labels | tojson }};
+    const salesValues = {{ sales_values | tojson }};
+
+    new Chart(document.getElementById("salesChart"), {
+        type: "bar",
+        data: {
+            labels: salesLabels,
+            datasets: [{
+                label: "Monthly Sales (₹)",
+                data: salesValues,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
     <div class="section">
         <h2>👥 Customer Details</h2>
         <div class="table-container">
